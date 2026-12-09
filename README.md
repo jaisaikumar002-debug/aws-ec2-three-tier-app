@@ -2,12 +2,6 @@
 
 A hands-on Cloud & DevOps project demonstrating how to build, containerize, integrate, and deploy a three-tier web application on AWS EC2 using Docker and Docker Compose.
 
-## 🎥 Project Demo Video
-
-▶️ **[Watch the Complete Project Walkthrough](./assets/project-demo.mp4)**
-
-> Add your screen recording to the `assets/project-demo.mp4` path in this repository.
-
 ---
 
 ## 📌 Project Overview
@@ -28,18 +22,16 @@ flowchart TD
     B["☁️ AWS EC2 Instance"]
     C["Frontend Container<br/>Nginx<br/>Port 80"]
     D["Backend Container<br/>Node.js + Express<br/>Port 81:80"]
-    E["PostgreSQL Container<br/>Port 5432"]
-    F["Docker Compose Network"]
-    G[("PostgreSQL Database<br/>Skills Table")]
+    E["PostgreSQL Container<br/>Internal Port 5432"]
+    F[("PostgreSQL Database<br/>Skills Table")]
 
     A -->|"HTTP :80"| B
     A -->|"API Requests :81"| B
     B --> C
     B --> D
     C -->|"REST API Calls"| D
-    D --> F
-    F --> E
-    E --> G
+    D -->|"Internal Docker Network"| E
+    E --> F
 ```
 
 ## 🔄 Application Workflow
@@ -60,7 +52,7 @@ flowchart TD
     F --> G --> H --> I
 ```
 
-### How the application works
+### How the Application Works
 
 1. The user accesses the application using the EC2 public IP.
 2. Nginx serves the frontend application on port 80.
@@ -68,7 +60,7 @@ flowchart TD
 4. The backend communicates with PostgreSQL through the internal Docker network.
 5. PostgreSQL retrieves or stores the technical skills.
 6. The backend returns JSON responses to the frontend.
-7. The frontend displays the skills dynamically.
+7. The frontend dynamically displays the skills.
 
 ## 🛠️ Technologies Used
 
@@ -76,7 +68,7 @@ flowchart TD
 |---|---|
 | AWS EC2 | Cloud hosting and deployment |
 | Amazon Linux 2023 | EC2 operating system |
-| Docker | Containerization |
+| Docker | Application containerization |
 | Docker Compose | Multi-container orchestration |
 | Docker Buildx | Docker image building |
 | HTML5 | Frontend structure |
@@ -106,9 +98,6 @@ aws-ec2-three-tier-app/
 │   ├── package.json
 │   └── Dockerfile
 │
-├── assets/
-│   └── project-demo.mp4
-│
 ├── docker-compose.yml
 ├── .env
 └── .gitignore
@@ -118,18 +107,21 @@ aws-ec2-three-tier-app/
 
 Created separate Dockerfiles for the frontend and backend.
 
-**Frontend Dockerfile**
+### Frontend Dockerfile
+
 - Uses Nginx Alpine as the base image.
 - Copies frontend files into the Nginx web directory.
 - Exposes port 80.
 
-**Backend Dockerfile**
+### Backend Dockerfile
+
 - Uses Node.js Alpine as the base image.
 - Installs application dependencies.
 - Copies backend application code.
 - Starts the Express application on port 80.
 
-**Database Container**
+### Database Container
+
 - Uses the official PostgreSQL 16 Alpine image.
 - Initializes the database and skills table.
 - Uses a Docker volume for persistent database storage.
@@ -144,45 +136,45 @@ Docker Compose manages all three application services.
 | Backend | skills-backend | 81:80 |
 | Database | skills-database | Internal 5432 |
 
-### Important Docker Compose commands
+### Important Docker Compose Commands
 
-Build application images:
+**Build application images:**
 
 ```bash
 docker compose build
 ```
 
-Build and start all services:
+**Build and start all services:**
 
 ```bash
 docker compose up -d --build
 ```
 
-Check running containers:
+**Check running containers:**
 
 ```bash
 docker compose ps
 ```
 
-View container logs:
+**View container logs:**
 
 ```bash
 docker compose logs -f
 ```
 
-Stop and remove containers:
+**Stop and remove containers:**
 
 ```bash
 docker compose down
 ```
 
-Remove containers, images and database volumes:
+**Remove containers, images and database volumes:**
 
 ```bash
 docker compose down --rmi all --volumes
 ```
 
-> Note: The last command deletes persistent PostgreSQL data.
+> Note: The last command permanently deletes persistent PostgreSQL data.
 
 ## 🌐 Backend REST API Endpoints
 
@@ -194,7 +186,7 @@ Implemented REST APIs using Node.js and Express.
 | GET | `/api/skills` | Retrieve all technical skills |
 | POST | `/api/skills` | Add a new technical skill |
 
-### Example API response
+### Example API Response
 
 ```json
 [
@@ -213,7 +205,7 @@ Implemented REST APIs using Node.js and Express.
 ]
 ```
 
-### Add a new skill using API
+### Add a New Skill Using API
 
 ```bash
 curl -X POST http://localhost:81/api/skills \
@@ -221,33 +213,46 @@ curl -X POST http://localhost:81/api/skills \
 -d '{"name":"Jenkins"}'
 ```
 
+### Retrieve Skills
+
+```bash
+curl http://localhost:81/api/skills
+```
+
 ## ☁️ AWS EC2 Deployment
 
 Deployed the complete application on an AWS EC2 instance.
 
-### Deployment steps
-
-**1. Launch EC2 Instance**
+### Step 1: Launch EC2 Instance
 
 - Selected Amazon Linux 2023.
 - Configured EC2 networking and security groups.
 - Enabled public IPv4 connectivity.
 
-**2. Install Docker**
+### Step 2: Install Docker
 
 ```bash
 sudo dnf update -y
+
 sudo dnf install docker git -y
 
 sudo systemctl enable docker
 sudo systemctl start docker
 ```
 
-**3. Install Docker Compose and Buildx**
+### Step 3: Install Docker Compose and Buildx
 
-Installed the Docker Compose v2 and Buildx CLI plugins.
+Installed Docker Compose v2 and Docker Buildx CLI plugins to support multi-container management and image building.
 
-**4. Clone the GitHub Repository**
+Verify installations:
+
+```bash
+docker --version
+docker compose version
+docker buildx version
+```
+
+### Step 4: Clone GitHub Repository
 
 ```bash
 git clone https://github.com/jaisaikumar002-debug/aws-ec2-three-tier-app.git
@@ -255,7 +260,7 @@ git clone https://github.com/jaisaikumar002-debug/aws-ec2-three-tier-app.git
 cd aws-ec2-three-tier-app
 ```
 
-**5. Configure Environment Variables**
+### Step 5: Configure Environment Variables
 
 ```bash
 nano .env
@@ -263,17 +268,19 @@ nano .env
 
 Configure database credentials securely.
 
-**6. Build and Deploy**
+### Step 6: Build and Deploy
 
 ```bash
 docker compose up -d --build
 ```
 
-**7. Verify Deployment**
+### Step 7: Verify Deployment
 
 ```bash
 docker ps
+
 docker images
+
 docker compose ps
 ```
 
@@ -339,8 +346,9 @@ http://YOUR_EC2_PUBLIC_IP:81/api/skills
 
 Cloud DevOps Engineer | AWS | Azure | Docker | Kubernetes | Terraform | CI/CD
 
-- GitHub: https://github.com/jaisaikumar002-debug
-- LinkedIn: https://www.linkedin.com/in/attada-jaisaikumar
+- **GitHub:** https://github.com/jaisaikumar002-debug
+- **Project Repository:** https://github.com/jaisaikumar002-debug/aws-ec2-three-tier-app
+- **LinkedIn:** https://www.linkedin.com/in/attada-jaisaikumar
 
 ---
 
